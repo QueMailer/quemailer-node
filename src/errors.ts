@@ -20,6 +20,8 @@ export class QueMailerError extends Error {
   readonly errors: ValidationErrors;
   /** The server's X-Request-Id, when present — quote it in bug reports. */
   readonly requestId?: string;
+  /** Seconds to wait before retrying, from the Retry-After header on a 429. */
+  readonly retryAfter?: number;
 
   constructor(
     message: string,
@@ -27,6 +29,7 @@ export class QueMailerError extends Error {
     errors: ValidationErrors = {},
     errorType?: ErrorType,
     requestId?: string,
+    retryAfter?: number,
   ) {
     super(message);
     this.name = "QueMailerError";
@@ -34,6 +37,7 @@ export class QueMailerError extends Error {
     this.errors = errors;
     this.errorType = errorType ?? ERROR_TYPE_MAP[code] ?? "internal_error";
     this.requestId = requestId;
+    this.retryAfter = retryAfter;
   }
 
   get isValidationError(): boolean {

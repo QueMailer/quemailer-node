@@ -112,8 +112,8 @@ test("error responses map to a QueMailerError with code, errorType, field errors
   );
 });
 
-test("a non-JSON rate-limit body still surfaces the 429 status (not a JSON parse crash)", async () => {
-  stubFetch(() => ({ status: 429, raw: "<html>429 Too Many Requests</html>" }));
+test("a non-JSON rate-limit body still surfaces the 429 status and the Retry-After seconds", async () => {
+  stubFetch(() => ({ status: 429, raw: "<html>429 Too Many Requests</html>", headers: { "retry-after": "5" } }));
   const qm = new QueMailer({ apiKey: "k", baseUrl: "https://api.test" });
   await assert.rejects(
     () => qm.getMessage("m1"),
@@ -121,6 +121,7 @@ test("a non-JSON rate-limit body still surfaces the 429 status (not a JSON parse
       const err = e as QueMailerError;
       assert.equal(err.code, 429);
       assert.ok(err.isRateLimitError);
+      assert.equal(err.retryAfter, 5);
       return true;
     },
   );

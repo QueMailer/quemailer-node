@@ -84,6 +84,10 @@ export class QueMailer {
       });
 
       const requestId = res.headers.get("x-request-id") ?? undefined;
+      const retryAfterRaw = res.headers.get("retry-after");
+      const retryAfter = retryAfterRaw != null && retryAfterRaw !== "" && Number.isFinite(Number(retryAfterRaw))
+        ? Number(retryAfterRaw)
+        : undefined;
       const text = await res.text();
       // The rate-limit / DDoS layer can return a non-JSON 429/502, so parse
       // defensively and keep the HTTP status even when the body isn't JSON.
@@ -102,6 +106,7 @@ export class QueMailer {
           (data.errors as ValidationErrors) ?? {},
           data.error_type as never,
           requestId,
+          retryAfter,
         );
       }
       return data as T;

@@ -208,7 +208,18 @@ try {
 }
 ```
 
-The server enforces the rate limit and returns `429` with a `Retry-After` header; wait that long and send the same request again. The SDK does not retry on its own.
+The server enforces the rate limit and returns `429` with a `Retry-After` header; wait that long and send the same request again. The SDK does not retry on its own — read `error.retryAfter` (seconds) to pace your retry:
+
+```ts
+try {
+  await qm.send(msg);
+} catch (error) {
+  if (error instanceof QueMailerError && error.isRateLimitError) {
+    await new Promise((r) => setTimeout(r, (error.retryAfter ?? 5) * 1000));
+    // ...then resend the same request
+  }
+}
+```
 
 ## TypeScript
 
@@ -245,7 +256,7 @@ import {
 | Assembled message | Up to 32 MB |
 | Batch | Up to 100 emails per request |
 | Billing | One credit per unique recipient across `to`/`cc`/`bcc`; an address repeated across fields counts once |
-| Rate limit | `429` with a `Retry-After` header — wait, then resend |
+| Rate limit (per workspace) | 50 emails/second across every send path combined (a `send()` counts as 1, a `batch()` as its email count); the batch endpoint also allows up to 10 requests/second. Over either, `429` with `Retry-After: 5` — wait, then resend |
 
 ## Requirements
 
