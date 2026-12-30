@@ -37,7 +37,7 @@ export class QueMailer {
   /**
    * Send a message. Returns the message id. A 200 response means the message
    * was accepted and billed, not that it was delivered — check the message
-   * status or your logs for the final outcome.
+   * status or QueMailer logs for the final outcome.
    */
   async send(params: SendEmailParams): Promise<SendEmailResponse> {
     this.validate(params);
