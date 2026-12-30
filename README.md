@@ -182,7 +182,6 @@ const qm = new QueMailer("qm_your_api_key");
 // with options
 const qm = new QueMailer({
   apiKey: "qm_your_api_key",
-  baseUrl: "https://api.quemailer.com", // optional
   timeout: 30000, // optional, in milliseconds
 });
 ```

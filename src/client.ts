@@ -19,17 +19,16 @@ const DEFAULT_BASE = "https://api.quemailer.com";
  */
 export class QueMailer {
   private readonly apiKey: string;
-  private readonly baseUrl: string;
+  // The API origin is fixed; the SDK talks to exactly this host.
+  private readonly baseUrl = DEFAULT_BASE;
   private readonly timeout: number;
 
   constructor(config: string | ClientOptions) {
     if (typeof config === "string") {
       this.apiKey = config;
-      this.baseUrl = DEFAULT_BASE;
       this.timeout = 30000;
     } else {
       this.apiKey = config.apiKey;
-      this.baseUrl = (config.baseUrl ?? DEFAULT_BASE).replace(/\/$/, "");
       this.timeout = config.timeout ?? 30000;
     }
     if (!this.apiKey?.trim()) throw new QueMailerError("API key is required", 401);

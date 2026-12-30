@@ -102,8 +102,6 @@ export type ErrorType =
 
 export interface ClientOptions {
   apiKey: string;
-  /** API origin, default https://api.quemailer.com */
-  baseUrl?: string;
   /** Request timeout in ms, default 30000. */
   timeout?: number;
 }

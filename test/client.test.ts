@@ -32,7 +32,7 @@ test("send: returns the message id, sets auth + accept headers, and never sends 
     captured = { url, init };
     return { status: 200, body: { message_id: "m1" } };
   });
-  const qm = new QueMailer({ apiKey: "qm_abc_def", baseUrl: "https://api.test" });
+  const qm = new QueMailer({ apiKey: "qm_abc_def" });
   const res = await qm.send({ from: "a@b.com", to: ["c@d.com"], subject: "s", text: "t" });
 
   assert.equal(res.message_id, "m1");
@@ -40,7 +40,7 @@ test("send: returns the message id, sets auth + accept headers, and never sends 
   assert.equal(h.Authorization, "Bearer qm_abc_def");
   assert.equal(h.Accept, "application/json");
   assert.equal(h["Idempotency-Key"], undefined); // single sends are never deduplicated
-  assert.equal(captured!.url, "https://api.test/v1/messages");
+  assert.equal(captured!.url, "https://api.quemailer.com/v1/messages");
 });
 
 test("send: client-side validation throws a 422 QueMailerError before any request", async () => {
@@ -68,7 +68,7 @@ test("batch: wraps emails, carries the idempotency key, returns per-item results
       },
     };
   });
-  const qm = new QueMailer({ apiKey: "k", baseUrl: "https://api.test" });
+  const qm = new QueMailer({ apiKey: "k" });
   const res = await qm.batch(
     [
       { from: "a@b.com", to: ["c@d.com"], subject: "s", text: "t" },
@@ -77,7 +77,7 @@ test("batch: wraps emails, carries the idempotency key, returns per-item results
     { idempotencyKey: "batch-1" },
   );
 
-  assert.equal(captured!.url, "https://api.test/v1/messages/batch");
+  assert.equal(captured!.url, "https://api.quemailer.com/v1/messages/batch");
   const h = captured!.init.headers as Record<string, string>;
   assert.equal(h["Idempotency-Key"], "batch-1");
   const body = JSON.parse(captured!.init.body as string);
@@ -95,7 +95,7 @@ test("error responses map to a QueMailerError with code, errorType, field errors
     body: { status_code: 422, message: "Validation failed", errors: { subject: '"subject" is required' } },
     headers: { "x-request-id": "req-9" },
   }));
-  const qm = new QueMailer({ apiKey: "k", baseUrl: "https://api.test" });
+  const qm = new QueMailer({ apiKey: "k" });
   await assert.rejects(
     () => qm.batch([{ from: "a@b.com", to: ["c@d.com"], subject: "s", text: "t" }], { idempotencyKey: "x" }),
     (e: unknown) => {
@@ -114,7 +114,7 @@ test("error responses map to a QueMailerError with code, errorType, field errors
 
 test("a non-JSON rate-limit body still surfaces the 429 status and the Retry-After seconds", async () => {
   stubFetch(() => ({ status: 429, raw: "<html>429 Too Many Requests</html>", headers: { "retry-after": "5" } }));
-  const qm = new QueMailer({ apiKey: "k", baseUrl: "https://api.test" });
+  const qm = new QueMailer({ apiKey: "k" });
   await assert.rejects(
     () => qm.getMessage("m1"),
     (e: unknown) => {
@@ -133,7 +133,7 @@ test("an aborted request surfaces as a 408 timeout error", async () => {
     e.name = "AbortError";
     throw e;
   };
-  const qm = new QueMailer({ apiKey: "k", baseUrl: "https://api.test", timeout: 5 });
+  const qm = new QueMailer({ apiKey: "k", timeout: 5 });
   await assert.rejects(
     () => qm.getMessage("m1"),
     (e: unknown) => (e as QueMailerError).code === 408,
