@@ -26,13 +26,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # lets npm attach a provenance statement
+      id-token: write # npm Trusted Publishing (OIDC) + provenance; no token needed
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          registry-url: "https://registry.npmjs.org"
+      - run: npm install -g npm@latest # Trusted Publishing needs npm >= 11.5.1
       # Fail early if the tag (v1.2.3) doesn't match package.json version.
       - name: Check tag matches package version
         run: |
@@ -42,6 +42,4 @@ jobs:
           test "$tag" = "$ver" || { echo "::error::tag v$tag != package.json $ver"; exit 1; }
       - run: npm ci
       - run: npm run build
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm publish # OIDC auth + provenance are automatic for an unscoped public package
